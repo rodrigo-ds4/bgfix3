@@ -1,17 +1,19 @@
-FROM python:3.11-slim
+# Pre-built Docker image that already includes dependencies.
+FROM swesmith.x86_64.getmoto__moto.694ce1f4
 
-ADD . /moto/
-ENV PYTHONUNBUFFERED 1
+# Setup working directory 
+RUN mkdir -p /app
+COPY . /app
+WORKDIR /app
 
-WORKDIR /moto/
-RUN  pip3 --no-cache-dir install --upgrade pip setuptools && \
-     pip3 --no-cache-dir install ".[server]"
+# Set up Conda shell integration
+SHELL ["/bin/bash", "-c"]
+# Set up automatic activation of the 'testbed' Conda environment
+# This appends the activation command to ~/.bashrc for interactive shells
+RUN echo "source /opt/miniconda3/etc/profile.d/conda.sh && conda activate testbed" >> ~/.bashrc
+ENV PATH=/opt/miniconda3/envs/testbed/bin:$PATH
+ENV CONDA_DEFAULT_ENV=testbed
 
-# Install cURL
-RUN  apt-get update && \
-     apt-get install -y curl && \
-     rm -rf /var/lib/apt/lists/*
-
-ENTRYPOINT ["/usr/local/bin/moto_server", "-H", "0.0.0.0"]
-
-EXPOSE 5000
+# Optional: Enter the testcase you wanted to execute here or directly use run command to specify the test cases to run
+# Ex: CMD ["pytest", "tests/test_example.py"]
+    
